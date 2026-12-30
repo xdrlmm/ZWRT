@@ -101,6 +101,16 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
+      - name: 修正上游 silent re-release 导致的源码 hash 不匹配
+        run: |
+          # mosquitto 2.0.23 在 mosquitto.org 被静默重发（rebuild1），
+          # feeds pin 的旧 hash 47d66fc9… 已失配，官方 tarball 现为 dc815cbd…
+          F=feeds/packages/net/mosquitto/Makefile
+          if [ -f "$F" ]; then
+            sed -i 's/47d66fc98d9f8714bdc700dfe690dbe80c9fbe93c00a21b04dc61d00e1667b34/dc815cbd9f27db2fa7fcb06390f7ec1d65b5300827f4c1c7402e62ce9cfd5660/g' "$F" || true
+            grep -n 'PKG_HASH' "$F" || true
+          fi
+
       - name: 生成 .config
         run: |
           {
